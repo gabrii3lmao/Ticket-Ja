@@ -1,63 +1,62 @@
 <template>
-  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-    <h1 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white font-[family-name:var(--font-family-display)]">
-      Meus Ingressos
-    </h1>
+  <div>
+    <AppContainer>
+      <div class="py-10 lg:py-14">
+        <p class="mono-meta flex items-center gap-2 text-ink-500">
+          <span class="size-2 bg-accent" aria-hidden="true" />
+          Conta
+        </p>
+        <h1 class="display-l mt-5 text-ink">Meus ingressos<span class="text-accent">.</span></h1>
 
-    <div v-if="isLoading" class="space-y-4">
-      <div v-for="n in 3" :key="n" class="animate-pulse rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-        <div class="flex gap-4">
-          <div class="h-32 w-32 rounded-lg bg-gray-200 dark:bg-gray-800" />
-          <div class="flex-1 space-y-3">
-            <div class="h-5 w-48 rounded bg-gray-200 dark:bg-gray-800" />
-            <div class="h-4 w-32 rounded bg-gray-200 dark:bg-gray-800" />
-            <div class="h-4 w-24 rounded bg-gray-200 dark:bg-gray-800" />
-          </div>
-        </div>
-      </div>
-    </div>
+        <AccountNav class="mt-8" />
 
-    <div v-else-if="tickets?.data?.length" class="space-y-4">
-      <div
-        v-for="ticket in tickets.data"
-        :key="ticket.id"
-        class="rounded-xl border border-gray-200 p-6 dark:border-gray-800"
-      >
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <QrCodeTicket :code="ticket.code" class="shrink-0" />
-          <div class="flex-1">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-              {{ ticket.event?.name || 'Evento' }}
-            </h3>
-            <p v-if="ticket.event" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {{ formatDateTime(ticket.event.startDate, { month: 'long' }) }}
-            </p>
-            <p v-if="ticket.event?.venue" class="text-sm text-gray-500 dark:text-gray-400">
-              {{ ticket.event.venue.name }}{{ ticket.event.venue.city ? `, ${ticket.event.venue.city}` : '' }}
-            </p>
-            <div class="mt-2 flex items-center gap-2">
-              <UBadge
-                :color="ticketStatusColor(ticket.status)"
-                variant="soft"
-                size="sm"
-              >
-                {{ ticketStatusLabel(ticket.status) }}
-              </UBadge>
-              <span class="font-mono text-xs text-gray-400">{{ ticket.code }}</span>
+        <div v-if="isLoading" class="space-y-6">
+          <div v-for="n in 2" :key="n" class="animate-pulse border border-line p-6">
+            <div class="flex gap-6">
+              <div class="size-44 bg-ink-100" />
+              <div class="flex-1 space-y-3">
+                <div class="h-3 w-32 bg-ink-100" />
+                <div class="h-6 w-2/3 bg-ink-100" />
+                <div class="h-3 w-1/2 bg-ink-100" />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <EmptyState
-      v-else
-      icon="i-lucide-ticket"
-      title="Nenhum ingresso encontrado"
-      description="Quando você comprar ingressos, eles aparecerão aqui."
-      action-label="Ver eventos"
-      action-to="/eventos"
-    />
+        <div v-else-if="tickets?.data?.length" class="space-y-6">
+          <TicketStub v-for="ticket in tickets.data" :key="ticket.id">
+            <template #qr>
+              <QrCodeTicket :code="ticket.code" />
+            </template>
+
+            <p class="mono-meta text-ink-500">
+              {{ ticket.event ? formatDateTime(ticket.event.startDate, { month: 'long' }) : 'Ingresso' }}
+            </p>
+            <h2 class="text-xl font-bold leading-tight tracking-[-0.02em] text-ink sm:text-2xl">
+              {{ ticket.event?.name || 'Evento' }}
+            </h2>
+            <p v-if="ticket.event?.venue" class="flex items-center gap-1.5 text-sm text-ink-500">
+              <UIcon name="i-lucide-map-pin" class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ ticket.event.venue.name }}{{ ticket.event.venue.city ? `, ${ticket.event.venue.city}` : '' }}
+            </p>
+
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+              <StatusBadge :status="ticket.status" />
+              <span class="font-mono text-[11px] text-ink-500">{{ ticket.code }}</span>
+            </div>
+          </TicketStub>
+        </div>
+
+        <EmptyState
+          v-else
+          icon="i-lucide-ticket"
+          title="Nenhum ingresso encontrado"
+          description="Quando você comprar ingressos, eles aparecerão aqui."
+          action-label="Ver eventos"
+          action-to="/eventos"
+        />
+      </div>
+    </AppContainer>
   </div>
 </template>
 
@@ -68,22 +67,4 @@ definePageMeta({
 })
 
 const { data: tickets, isLoading } = useMyTicketsQuery()
-
-function ticketStatusColor(status: string) {
-  switch (status) {
-    case 'VALID': return 'success'
-    case 'USED': return 'neutral'
-    case 'CANCELED': return 'error'
-    default: return 'neutral'
-  }
-}
-
-function ticketStatusLabel(status: string) {
-  switch (status) {
-    case 'VALID': return 'Válido'
-    case 'USED': return 'Utilizado'
-    case 'CANCELED': return 'Cancelado'
-    default: return status
-  }
-}
 </script>

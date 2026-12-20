@@ -1,52 +1,52 @@
 <template>
-  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-    <h1 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white font-[family-name:var(--font-family-display)]">
-      Meus Pedidos
-    </h1>
+  <div>
+    <AppContainer>
+      <div class="py-10 lg:py-14">
+        <p class="mono-meta flex items-center gap-2 text-ink-500">
+          <span class="size-2 bg-accent" aria-hidden="true" />
+          Conta
+        </p>
+        <h1 class="display-l mt-5 text-ink">Meus pedidos<span class="text-accent">.</span></h1>
 
-    <div v-if="isLoading" class="space-y-4">
-      <div v-for="n in 3" :key="n" class="animate-pulse rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-        <div class="space-y-3">
-          <div class="h-5 w-48 rounded bg-gray-200 dark:bg-gray-800" />
-          <div class="h-4 w-32 rounded bg-gray-200 dark:bg-gray-800" />
-          <div class="h-4 w-24 rounded bg-gray-200 dark:bg-gray-800" />
-        </div>
-      </div>
-    </div>
+        <AccountNav class="mt-8" />
 
-    <div v-else-if="tickets?.data?.length" class="space-y-4">
-      <div
-        v-for="ticket in tickets.data"
-        :key="ticket.id"
-        class="rounded-xl border border-gray-200 p-6 dark:border-gray-800"
-      >
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-semibold text-gray-900 dark:text-white">
-              {{ ticket.event?.name || 'Evento' }}
-            </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Ingresso: {{ ticket.code }}
-            </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
-              Comprado em {{ formatDateTime(ticket.createdAt) }}
-            </p>
+        <div v-if="isLoading" class="border-t border-ink">
+          <div v-for="n in 3" :key="n" class="animate-pulse space-y-3 border-b border-line py-6">
+            <div class="h-5 w-48 bg-ink-100" />
+            <div class="h-3 w-32 bg-ink-100" />
+            <div class="h-3 w-40 bg-ink-100" />
           </div>
-          <UBadge :color="ticketStatusColor(ticket.status)" variant="soft">
-            {{ ticketStatusLabel(ticket.status) }}
-          </UBadge>
         </div>
-      </div>
-    </div>
 
-    <EmptyState
-      v-else
-      icon="i-lucide-receipt"
-      title="Nenhum pedido encontrado"
-      description="Seu histórico de pedidos aparecerá aqui."
-      action-label="Ver eventos"
-      action-to="/eventos"
-    />
+        <div v-else-if="tickets?.data?.length" class="border-t border-ink">
+          <div
+            v-for="ticket in tickets.data"
+            :key="ticket.id"
+            class="grid grid-cols-1 gap-3 border-b border-line py-6 sm:grid-cols-[1fr_auto] sm:items-center"
+          >
+            <div>
+              <h2 class="font-semibold text-ink">
+                {{ ticket.event?.name || 'Evento' }}
+              </h2>
+              <p class="mono-meta mt-2 text-ink-500">Ingresso {{ ticket.code }}</p>
+              <p class="mt-1 text-sm text-ink-500">
+                Comprado em {{ formatDateTime(ticket.createdAt) }}
+              </p>
+            </div>
+            <StatusBadge :status="ticket.status" />
+          </div>
+        </div>
+
+        <EmptyState
+          v-else
+          icon="i-lucide-receipt"
+          title="Nenhum pedido encontrado"
+          description="Seu histórico de pedidos aparecerá aqui."
+          action-label="Ver eventos"
+          action-to="/eventos"
+        />
+      </div>
+    </AppContainer>
   </div>
 </template>
 
@@ -57,22 +57,4 @@ definePageMeta({
 })
 
 const { data: tickets, isLoading } = useMyOrdersQuery()
-
-function ticketStatusColor(status: string) {
-  switch (status) {
-    case 'VALID': return 'success'
-    case 'USED': return 'neutral'
-    case 'CANCELED': return 'error'
-    default: return 'neutral'
-  }
-}
-
-function ticketStatusLabel(status: string) {
-  switch (status) {
-    case 'VALID': return 'Válido'
-    case 'USED': return 'Utilizado'
-    case 'CANCELED': return 'Cancelado'
-    default: return status
-  }
-}
 </script>

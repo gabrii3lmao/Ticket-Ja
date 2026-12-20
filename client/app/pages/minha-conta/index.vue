@@ -1,56 +1,88 @@
 <template>
-  <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-    <h1 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white font-[family-name:var(--font-family-display)]">
-      Minha Conta
-    </h1>
+  <div>
+    <AppContainer>
+      <div class="py-10 lg:py-14">
+        <p class="mono-meta flex items-center gap-2 text-ink-500">
+          <span class="size-2 bg-accent" aria-hidden="true" />
+          Conta
+        </p>
+        <h1 class="display-l mt-5 text-ink">Minha conta<span class="text-accent">.</span></h1>
 
-    <div class="space-y-6">
-      <div class="rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Perfil</h2>
-        <div class="mt-4 space-y-4">
-          <div>
-            <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Nome</label>
-            <p class="mt-1 text-gray-900 dark:text-white">{{ user?.name }}</p>
-          </div>
-          <div>
-            <label class="text-sm font-medium text-gray-500 dark:text-gray-400">E-mail</label>
-            <p class="mt-1 text-gray-900 dark:text-white">{{ user?.email }}</p>
-          </div>
-          <div>
-            <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Tipo de conta</label>
-            <p class="mt-1">
-              <UBadge :color="roleColor" variant="soft">{{ roleLabel }}</UBadge>
-            </p>
-          </div>
+        <AccountNav class="mt-8" />
+
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-6">
+          <section class="lg:col-span-7">
+            <h2 class="mono-meta text-ink-500">Perfil</h2>
+            <dl class="mt-4 border-t border-ink">
+              <div class="grid grid-cols-[7rem_1fr] gap-4 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
+                <dt class="mono-meta text-ink-500">Nome</dt>
+                <dd class="text-sm text-ink sm:text-base">{{ user?.name }}</dd>
+              </div>
+              <div class="grid grid-cols-[7rem_1fr] gap-4 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
+                <dt class="mono-meta text-ink-500">E-mail</dt>
+                <dd class="break-all text-sm text-ink sm:text-base">{{ user?.email }}</dd>
+              </div>
+              <div class="grid grid-cols-[7rem_1fr] gap-4 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
+                <dt class="mono-meta text-ink-500">Tipo de conta</dt>
+                <dd class="inline-flex items-center gap-2 text-sm text-ink sm:text-base">
+                  <span class="size-1.5 bg-accent" aria-hidden="true" />
+                  {{ roleLabel }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="lg:col-span-5">
+            <h2 class="mono-meta text-ink-500">Acesso rápido</h2>
+            <div class="mt-4 border-t border-ink">
+              <NuxtLink
+                to="/minha-conta/ingressos"
+                class="group flex items-center justify-between gap-4 border-b border-line py-5 transition-colors hover:bg-surface"
+              >
+                <div>
+                  <p class="font-medium text-ink transition-colors group-hover:text-accent-500">Meus ingressos</p>
+                  <p class="mt-1 text-sm text-ink-500">Visualize seus ingressos comprados</p>
+                </div>
+                <UIcon
+                  name="i-lucide-arrow-up-right"
+                  class="size-4 shrink-0 text-ink-400 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </NuxtLink>
+              <NuxtLink
+                to="/minha-conta/pedidos"
+                class="group flex items-center justify-between gap-4 border-b border-line py-5 transition-colors hover:bg-surface"
+              >
+                <div>
+                  <p class="font-medium text-ink transition-colors group-hover:text-accent-500">Meus pedidos</p>
+                  <p class="mt-1 text-sm text-ink-500">Histórico de compras</p>
+                </div>
+                <UIcon
+                  name="i-lucide-arrow-up-right"
+                  class="size-4 shrink-0 text-ink-400 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </NuxtLink>
+              <NuxtLink
+                v-if="user?.role === 'BUYER'"
+                to="/minha-conta/organizador"
+                class="group flex items-center justify-between gap-4 border-b border-line py-5 transition-colors hover:bg-surface"
+              >
+                <div>
+                  <p class="font-medium text-ink transition-colors group-hover:text-accent-500">Tornar-se organizador</p>
+                  <p class="mt-1 text-sm text-ink-500">Publique eventos e venda ingressos</p>
+                </div>
+                <UIcon
+                  name="i-lucide-arrow-up-right"
+                  class="size-4 shrink-0 text-ink-400 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </NuxtLink>
+            </div>
+          </section>
         </div>
       </div>
-
-      <div class="rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Acesso rápido</h2>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2">
-          <NuxtLink
-            to="/minha-conta/ingressos"
-            class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"
-          >
-            <UIcon name="i-lucide-ticket" class="h-5 w-5 text-brand-600 dark:text-brand-400" />
-            <div>
-              <p class="font-medium text-gray-900 dark:text-white">Meus Ingressos</p>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Visualize seus ingressos comprados</p>
-            </div>
-          </NuxtLink>
-          <NuxtLink
-            to="/minha-conta/pedidos"
-            class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"
-          >
-            <UIcon name="i-lucide-receipt" class="h-5 w-5 text-brand-600 dark:text-brand-400" />
-            <div>
-              <p class="font-medium text-gray-900 dark:text-white">Meus Pedidos</p>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Histórico de compras</p>
-            </div>
-          </NuxtLink>
-        </div>
-      </div>
-    </div>
+    </AppContainer>
   </div>
 </template>
 
@@ -61,14 +93,6 @@ definePageMeta({
 })
 
 const { user } = useAuth()
-
-const roleColor = computed(() => {
-  switch (user.value?.role) {
-    case 'ADMIN': return 'error'
-    case 'ORGANIZER': return 'warning'
-    default: return 'primary'
-  }
-})
 
 const roleLabel = computed(() => {
   switch (user.value?.role) {
