@@ -1,68 +1,66 @@
 <template>
-  <header class="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-lg dark:border-gray-800 dark:bg-gray-950/80">
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-      <NuxtLink to="/" class="flex items-center gap-2">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white font-bold text-sm">
-          TJ
-        </div>
-        <span class="text-xl font-bold text-gray-900 dark:text-white font-[family-name:var(--font-family-display)]">
-          Ticket Já
-        </span>
-      </NuxtLink>
+  <header class="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-sm">
+    <div class="mx-auto flex h-[4.5rem] w-full max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+      <div class="flex items-center gap-8">
+        <NuxtLink to="/" class="flex items-center gap-2.5" aria-label="Ticket Já — início">
+          <span class="flex size-8 items-center justify-center bg-ink font-mono text-[11px] font-medium tracking-tight text-paper">TJ</span>
+          <span class="text-lg font-bold tracking-[-0.02em] text-ink">Ticket Já</span>
+        </NuxtLink>
 
-      <nav class="hidden md:flex items-center gap-6">
-        <NuxtLink
-          to="/eventos"
-          class="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors"
-        >
-          Eventos
-        </NuxtLink>
-        <NuxtLink
-          v-if="user?.role === 'ADMIN'"
-          to="/admin"
-          class="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors"
-        >
-          Admin
-        </NuxtLink>
-        <NuxtLink
-          v-if="user?.role === 'ORGANIZER' || user?.role === 'ADMIN'"
-          :to="user?.role === 'ADMIN' ? '/admin' : '/organizador'"
-          class="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors"
-        >
-          Organizador
-        </NuxtLink>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <template v-if="isAuthenticated">
-          <UDropdownMenu
-            :items="userMenuItems"
-            :ui="{ content: 'w-48' }"
+        <nav class="hidden items-center gap-6 border-l border-line pl-6 md:flex" aria-label="Principal">
+          <NuxtLink
+            to="/eventos"
+            class="mono-meta border-b-2 pb-0.5 transition-colors"
+            :class="route.path.startsWith('/eventos') ? 'border-accent text-ink' : 'border-transparent text-ink-500 hover:text-ink'"
           >
-            <UButton
-              color="neutral"
-              variant="ghost"
-              icon="i-lucide-user"
-              :label="user?.name"
-              trailing-icon="i-lucide-chevron-down"
-              class="hidden sm:flex"
-            />
+            Eventos
+          </NuxtLink>
+          <NuxtLink
+            v-if="user?.role === 'ADMIN'"
+            to="/admin"
+            class="mono-meta border-b-2 pb-0.5 transition-colors"
+            :class="route.path.startsWith('/admin') ? 'border-accent text-ink' : 'border-transparent text-ink-500 hover:text-ink'"
+          >
+            Admin
+          </NuxtLink>
+          <NuxtLink
+            v-else-if="user?.role === 'ORGANIZER'"
+            to="/organizador"
+            class="mono-meta border-b-2 pb-0.5 transition-colors"
+            :class="route.path.startsWith('/organizador') ? 'border-accent text-ink' : 'border-transparent text-ink-500 hover:text-ink'"
+          >
+            Organizador
+          </NuxtLink>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <template v-if="isAuthenticated">
+          <UDropdownMenu :items="userMenuItems" :ui="{ content: 'w-56' }">
+            <button
+              type="button"
+              class="hidden items-center gap-2 border border-line px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-ink sm:flex"
+            >
+              <UIcon name="i-lucide-user" class="size-4" aria-hidden="true" />
+              <span class="max-w-32 truncate">{{ user?.name }}</span>
+              <UIcon name="i-lucide-chevron-down" class="size-3.5 text-ink-500" aria-hidden="true" />
+            </button>
             <UButton
               color="neutral"
               variant="ghost"
               icon="i-lucide-user"
               class="sm:hidden"
+              aria-label="Minha conta"
             />
           </UDropdownMenu>
         </template>
         <template v-else>
-          <UButton
+          <NuxtLink
             to="/login"
-            color="neutral"
-            variant="ghost"
-            label="Entrar"
-            class="hidden sm:flex"
-          />
+            class="mono-meta hidden px-3 py-2 text-ink-600 transition-colors hover:text-ink sm:inline-flex"
+          >
+            Entrar
+          </NuxtLink>
           <UButton
             to="/cadastro"
             color="primary"
@@ -75,6 +73,7 @@
             color="primary"
             variant="ghost"
             class="sm:hidden"
+            aria-label="Entrar"
           />
         </template>
 
@@ -83,6 +82,7 @@
           variant="ghost"
           color="neutral"
           class="md:hidden"
+          aria-label="Abrir menu"
           @click="mobileMenuOpen = true"
         />
       </div>
@@ -90,83 +90,91 @@
 
     <UModal v-model:open="mobileMenuOpen" title="Menu" :ui="{ content: 'sm:max-w-sm' }">
       <template #body>
-        <nav class="flex flex-col gap-2">
+        <nav class="flex flex-col" aria-label="Menu móvel">
           <NuxtLink
             to="/eventos"
-            class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+            class="flex items-center gap-3 border-b border-line py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
             @click="mobileMenuOpen = false"
           >
-            <UIcon name="i-lucide-calendar" class="h-4 w-4" />
+            <span class="text-ink-400">01</span>
+            <UIcon name="i-lucide-calendar" class="size-4" />
             Eventos
           </NuxtLink>
           <template v-if="isAuthenticated">
             <NuxtLink
               to="/minha-conta"
-              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              class="flex items-center gap-3 border-b border-line py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
               @click="mobileMenuOpen = false"
             >
-              <UIcon name="i-lucide-user" class="h-4 w-4" />
+              <span class="text-ink-400">02</span>
+              <UIcon name="i-lucide-user" class="size-4" />
               Minha Conta
             </NuxtLink>
             <NuxtLink
               to="/minha-conta/ingressos"
-              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              class="flex items-center gap-3 border-b border-line py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
               @click="mobileMenuOpen = false"
             >
-              <UIcon name="i-lucide-ticket" class="h-4 w-4" />
+              <span class="text-ink-400">03</span>
+              <UIcon name="i-lucide-ticket" class="size-4" />
               Meus Ingressos
             </NuxtLink>
             <NuxtLink
               v-if="user?.role === 'ADMIN'"
               to="/admin"
-              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              class="flex items-center gap-3 border-b border-line py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
               @click="mobileMenuOpen = false"
             >
-              <UIcon name="i-lucide-shield" class="h-4 w-4" />
+              <span class="text-ink-400">04</span>
+              <UIcon name="i-lucide-shield" class="size-4" />
               Painel Admin
             </NuxtLink>
             <NuxtLink
               v-if="user?.role === 'ORGANIZER'"
               to="/organizador"
-              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              class="flex items-center gap-3 border-b border-line py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
               @click="mobileMenuOpen = false"
             >
-              <UIcon name="i-lucide-calendar" class="h-4 w-4" />
+              <span class="text-ink-400">04</span>
+              <UIcon name="i-lucide-calendar" class="size-4" />
               Painel Organizador
             </NuxtLink>
             <NuxtLink
               v-if="user?.role === 'BUYER'"
               to="/minha-conta/organizador"
-              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              class="flex items-center gap-3 border-b border-line py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
               @click="mobileMenuOpen = false"
             >
-              <UIcon name="i-lucide-briefcase" class="h-4 w-4" />
+              <span class="text-ink-400">04</span>
+              <UIcon name="i-lucide-briefcase" class="size-4" />
               Tornar Organizador
             </NuxtLink>
-            <UButton
-              color="error"
-              variant="ghost"
-              label="Sair"
-              icon="i-lucide-log-out"
-              class="mt-2"
+            <button
+              type="button"
+              class="mt-4 flex items-center gap-2 self-start font-mono text-[11px] uppercase tracking-[0.12em] text-accent-500"
               @click="handleLogout"
-            />
+            >
+              <UIcon name="i-lucide-log-out" class="size-4" />
+              Sair
+            </button>
           </template>
           <template v-else>
             <NuxtLink
               to="/login"
-              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              class="flex items-center gap-3 border-b border-line py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
               @click="mobileMenuOpen = false"
             >
-              <UIcon name="i-lucide-log-in" class="h-4 w-4" />
+              <span class="text-ink-400">02</span>
+              <UIcon name="i-lucide-log-in" class="size-4" />
               Entrar
             </NuxtLink>
             <NuxtLink
               to="/cadastro"
-              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-950"
+              class="flex items-center gap-3 py-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
               @click="mobileMenuOpen = false"
             >
-              <UIcon name="i-lucide-user-plus" class="h-4 w-4" />
+              <span class="text-ink-400">03</span>
+              <UIcon name="i-lucide-user-plus" class="size-4" />
               Cadastrar
             </NuxtLink>
           </template>
@@ -177,6 +185,7 @@
 </template>
 
 <script setup lang="ts">
+const route = useRoute()
 const { user, isAuthenticated, logout } = useAuth()
 const mobileMenuOpen = ref(false)
 

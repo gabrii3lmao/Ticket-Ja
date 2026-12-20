@@ -12,6 +12,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@iconify-json/lucide": "^1.2.168",
     "@nuxt/ui": "^4.13.3",
     "@peterbud/nuxt-query": "^1.14.0",
     "@pinia/nuxt": "^1.0.4",

@@ -12,6 +12,28 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  ui: {
+    colorMode: false,
+  },
+
+  fonts: {
+    families: [
+      { name: 'Inter', provider: 'google', weights: [400, 500, 600, 700, 800] },
+      { name: 'IBM Plex Mono', provider: 'google', weights: [400, 500] },
+    ],
+  },
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'pt-BR' },
+      title: 'Ticket Já',
+      meta: [
+        { name: 'theme-color', content: '#F7F7F4' },
+        { name: 'description', content: 'Encontre eventos, compre ingressos e acompanhe seus pedidos.' },
+      ],
+    },
+  },
+
   components: [{ path: '~/components', pathPrefix: false }],
 
   imports: {

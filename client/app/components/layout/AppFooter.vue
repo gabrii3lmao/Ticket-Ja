@@ -1,42 +1,56 @@
 <template>
-  <footer class="border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white font-bold text-sm">
-              TJ
-            </div>
-            <span class="text-lg font-bold text-gray-900 dark:text-white">Ticket Já</span>
+  <footer class="mt-auto border-t border-ink bg-paper">
+    <div class="mx-auto w-full max-w-[90rem] px-5 pb-10 pt-14 sm:px-8 lg:px-12">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <div class="flex items-center gap-2.5">
+            <span class="flex size-8 items-center justify-center bg-ink font-mono text-[11px] font-medium text-paper">TJ</span>
+            <span class="text-lg font-bold tracking-[-0.02em] text-ink">Ticket Já</span>
           </div>
-          <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-            A maneira mais fácil de comprar ingressos para os melhores eventos.
+          <p class="mt-5 max-w-sm text-sm leading-relaxed text-ink-500">
+            A maneira mais direta de comprar ingressos para os melhores eventos, shows, teatros e esportes.
           </p>
         </div>
-        <div>
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Eventos</h3>
-          <ul class="mt-4 space-y-2 text-sm text-gray-600 dark:text-gray-400">
-            <li><NuxtLink to="/eventos" class="hover:text-gray-900 dark:hover:text-white transition-colors">Ver todos</NuxtLink></li>
+
+        <div class="lg:col-span-2 lg:col-start-7">
+          <h3 class="mono-meta text-ink-500">Eventos</h3>
+          <ul class="mt-4 space-y-3 text-sm">
+            <li>
+              <NuxtLink to="/eventos" class="text-ink transition-colors hover:text-accent-500">Ver todos</NuxtLink>
+            </li>
           </ul>
         </div>
-        <div>
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Minha Conta</h3>
-          <ul class="mt-4 space-y-2 text-sm text-gray-600 dark:text-gray-400">
-            <li><NuxtLink to="/minha-conta/ingressos" class="hover:text-gray-900 dark:hover:text-white transition-colors">Meus Ingressos</NuxtLink></li>
-            <li><NuxtLink to="/minha-conta/pedidos" class="hover:text-gray-900 dark:hover:text-white transition-colors">Meus Pedidos</NuxtLink></li>
+
+        <div class="lg:col-span-2">
+          <h3 class="mono-meta text-ink-500">Minha Conta</h3>
+          <ul class="mt-4 space-y-3 text-sm">
+            <li>
+              <NuxtLink to="/minha-conta/ingressos" class="text-ink transition-colors hover:text-accent-500">Meus Ingressos</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/minha-conta/pedidos" class="text-ink transition-colors hover:text-accent-500">Meus Pedidos</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/minha-conta/organizador" class="text-ink transition-colors hover:text-accent-500">Seja organizador</NuxtLink>
+            </li>
           </ul>
         </div>
-        <div>
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Suporte</h3>
-          <ul class="mt-4 space-y-2 text-sm text-gray-600 dark:text-gray-400">
-            <li><a href="mailto:contato@ticketja.com.br" class="hover:text-gray-900 dark:hover:text-white transition-colors">contato@ticketja.com.br</a></li>
+
+        <div class="lg:col-span-2">
+          <h3 class="mono-meta text-ink-500">Suporte</h3>
+          <ul class="mt-4 space-y-3 text-sm">
+            <li>
+              <a href="mailto:contato@ticketja.com.br" class="break-all font-mono text-xs text-ink transition-colors hover:text-accent-500">
+                contato@ticketja.com.br
+              </a>
+            </li>
           </ul>
         </div>
       </div>
-      <div class="mt-8 border-t border-gray-200 pt-8 dark:border-gray-800">
-        <p class="text-center text-sm text-gray-500 dark:text-gray-400">
-          &copy; {{ new Date().getFullYear() }} Ticket Já. Todos os direitos reservados.
-        </p>
+
+      <div class="mt-14 flex flex-col gap-2 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p class="mono-meta text-ink-500">&copy; {{ new Date().getFullYear() }} Ticket Já</p>
+        <p class="mono-meta text-ink-500">Todos os direitos reservados</p>
       </div>
     </div>
   </footer>

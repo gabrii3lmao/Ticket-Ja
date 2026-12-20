@@ -1,35 +1,36 @@
 <template>
-  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:border-r border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
-    <div class="flex items-center gap-2 px-6 py-5 border-b border-gray-200 dark:border-gray-800">
-      <NuxtLink to="/" class="text-lg font-bold text-brand-600 dark:text-brand-400 font-[family-name:var(--font-family-display)]">
-        Ticket Ja
+  <aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-paper lg:flex">
+    <div class="border-b border-line px-6 py-5">
+      <NuxtLink to="/" class="flex items-center gap-2.5" aria-label="Ticket Já — início">
+        <span class="flex size-8 items-center justify-center bg-ink font-mono text-[11px] font-medium text-paper">TJ</span>
+        <span class="text-base font-bold tracking-[-0.02em] text-ink">Ticket Já</span>
       </NuxtLink>
-      <UBadge :color="isAdmin ? 'error' : 'warning'" variant="subtle" size="sm">
-        {{ isAdmin ? 'Admin' : 'Organizador' }}
-      </UBadge>
+      <p class="mono-meta mt-4 flex items-center gap-2 text-ink-500">
+        <span class="size-1.5 bg-accent" aria-hidden="true" />
+        {{ isAdmin ? 'Administração' : 'Organização' }}
+      </p>
     </div>
 
-    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+    <nav class="flex-1 overflow-y-auto py-6" aria-label="Navegação do painel">
       <NuxtLink
-        v-for="item in visibleItems"
+        v-for="(item, index) in visibleItems"
         :key="item.to"
         :to="item.to"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
-        :class="isActive(item.to)
-          ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300'
-          : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'"
+        class="flex items-center gap-3 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors"
+        :class="isActive(item.to) ? 'bg-ink text-paper' : 'text-ink-600 hover:bg-ink-100 hover:text-ink'"
       >
-        <UIcon :name="item.icon" class="w-5 h-5" />
+        <span class="text-[10px] opacity-60">{{ String(index + 1).padStart(2, '0') }}</span>
+        <UIcon :name="item.icon" class="size-4" aria-hidden="true" />
         {{ item.label }}
       </NuxtLink>
     </nav>
 
-    <div class="px-3 py-4 border-t border-gray-200 dark:border-gray-800">
+    <div class="border-t border-line px-6 py-5">
       <NuxtLink
         to="/"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+        class="mono-meta flex items-center gap-2 text-ink-600 transition-colors hover:text-ink"
       >
-        <UIcon name="i-lucide-arrow-left" class="w-5 h-5" />
+        <UIcon name="i-lucide-arrow-left" class="size-4" aria-hidden="true" />
         Voltar ao site
       </NuxtLink>
     </div>
@@ -56,7 +57,7 @@ const items: NavItem[] = [
   { to: '/admin/eventos', label: 'Eventos', icon: 'i-lucide-calendar', adminOnly: true },
   { to: '/admin/organizadores', label: 'Organizadores', icon: 'i-lucide-users', adminOnly: true },
   { to: '/admin/pedidos', label: 'Pedidos', icon: 'i-lucide-credit-card', adminOnly: true },
-  { to: '/admin/locais', label: 'Locais', icon: 'i-lucide-map-pin' },
+  { to: '/admin/locais', label: 'Locais', icon: 'i-lucide-map-pin', adminOnly: true },
   { to: '/organizador', label: 'Dashboard', icon: 'i-lucide-layout-dashboard', adminOnly: false },
   { to: '/organizador/eventos', label: 'Meus Eventos', icon: 'i-lucide-calendar', adminOnly: false },
   { to: '/organizador/locais', label: 'Meus Locais', icon: 'i-lucide-map-pin', adminOnly: false },

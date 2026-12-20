@@ -762,6 +762,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@iconify-json/lucide@npm:^1.2.168":
+  version: 1.2.168
+  resolution: "@iconify-json/lucide@npm:1.2.168"
+  dependencies:
+    "@iconify/types": "npm:*"
+  checksum: 10c0/1f897562ba1da313fa83ea3faefd6bcb92b6c031092c0720f92f4b222dfcdf8347d939db6ec11bd5945116f3e8e97b14e43e550f3ba7c6f87c1eeca70e385ac6
+  languageName: node
+  linkType: hard
+
 "@iconify/collections@npm:^1.0.771":
   version: 1.0.780
   resolution: "@iconify/collections@npm:1.0.780"
@@ -4441,6 +4450,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "client@workspace:."
   dependencies:
+    "@iconify-json/lucide": "npm:^1.2.168"
     "@nuxt/ui": "npm:^4.13.3"
     "@peterbud/nuxt-query": "npm:^1.14.0"
     "@pinia/nuxt": "npm:^1.0.4"
