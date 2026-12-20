@@ -9,6 +9,13 @@ NestJS 11 + Prisma 7 API at the repo root, with a standalone Nuxt 4 SPA in `clie
 - `generated/prisma/` is generated and gitignored. Never edit it. Import the client from `generated/prisma/client` and enums from `generated/prisma/enums` — not `@prisma/client`.
 - `dist/` is build output (`dist/src/main.js` is what `yarn start:prod` runs).
 
+## Feature context (`features/`)
+
+- For every medium or large change (new module or purchase/event flow, refactor, schema migration, cross-cutting behavior), create or update a note at `features/<kebab-case>.md` (for example `features/swagger-module-files.md`). Small fixes and typo-only changes do not need one.
+- Before starting a new session, check `features/` for the relevant note and continue from its **Next steps** instead of rediscovering context. Update the existing note for the same feature instead of creating a duplicate.
+- Keep the note current while working: goal, current state, decisions/constraints, files touched, verification run, and open next steps. Update it before ending a session or handing off.
+- Commit the feature note together with the related code change.
+
 ## Setup
 
 ```bash
