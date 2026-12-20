@@ -1,36 +1,48 @@
 <template>
-  <NuxtLink
-    :to="`/eventos/${event.id}`"
-    class="group block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
-  >
-    <div class="aspect-[16/9] overflow-hidden bg-gray-100 dark:bg-gray-800">
+  <NuxtLink :to="`/eventos/${event.id}`" class="group flex flex-col">
+    <div
+      class="relative overflow-hidden bg-ink-100"
+      :class="featured ? 'aspect-[16/10]' : 'aspect-[4/5]'"
+    >
       <img
         v-if="event.imageUrl"
         :src="event.imageUrl"
         :alt="event.name"
-        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        loading="lazy"
+        class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
       />
       <div v-else class="flex h-full items-center justify-center">
-        <UIcon name="i-lucide-image" class="h-12 w-12 text-gray-300 dark:text-gray-600" />
+        <UIcon name="i-lucide-image" class="size-10 text-ink-300" aria-hidden="true" />
       </div>
+
+      <span class="absolute left-0 top-0 bg-paper px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink">
+        {{ formatDate(event.startDate, { day: '2-digit', month: 'short' }) }}
+      </span>
+      <span
+        v-if="event.minimumAge"
+        class="absolute right-0 top-0 bg-paper px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink"
+      >
+        {{ event.minimumAge }}+
+      </span>
     </div>
-    <div class="p-4">
-      <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-        <UIcon name="i-lucide-calendar" class="h-3.5 w-3.5" />
-        <span>{{ formatDateTime(event.startDate) }}</span>
-      </div>
-      <h3 class="mt-2 line-clamp-2 text-lg font-semibold text-gray-900 dark:text-white">
+
+    <div class="mt-4 flex flex-col gap-2">
+      <p class="mono-meta text-ink-500">{{ formatDateTime(event.startDate) }}</p>
+      <h3
+        class="line-clamp-2 font-bold leading-[1.1] tracking-[-0.02em] text-ink decoration-accent decoration-2 underline-offset-4 group-hover:underline"
+        :class="featured ? 'text-2xl sm:text-3xl' : 'text-lg'"
+      >
         {{ event.name }}
       </h3>
-      <div v-if="event.venue" class="mt-1 flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-        <UIcon name="i-lucide-map-pin" class="h-3.5 w-3.5" />
-        <span class="line-clamp-1">{{ event.venue.name }}{{ event.venue.city ? `, ${event.venue.city}` : '' }}</span>
-      </div>
-      <div v-if="event.categories?.length" class="mt-3 flex items-center gap-1">
-        <span class="text-sm font-medium text-brand-600 dark:text-brand-400">
-          A partir de R$ {{ lowestPrice }}
+      <p v-if="event.venue" class="flex items-center gap-1.5 text-sm text-ink-500">
+        <UIcon name="i-lucide-map-pin" class="size-3.5 shrink-0" aria-hidden="true" />
+        <span class="line-clamp-1">
+          {{ event.venue.name }}{{ event.venue.city ? `, ${event.venue.city}` : '' }}
         </span>
-      </div>
+      </p>
+      <p v-if="event.categories?.length" class="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-600">
+        A partir de <span class="font-medium text-ink">R$ {{ lowestPrice }}</span>
+      </p>
     </div>
   </NuxtLink>
 </template>
@@ -38,9 +50,13 @@
 <script setup lang="ts">
 import type { Event } from '~/types/api'
 
-const props = defineProps<{
-  event: Event
-}>()
+const props = withDefaults(
+  defineProps<{
+    event: Event
+    featured?: boolean
+  }>(),
+  { featured: false },
+)
 
 const lowestPrice = computed(() => {
   if (!props.event.categories?.length) return '0,00'
@@ -48,5 +64,4 @@ const lowestPrice = computed(() => {
   const min = Math.min(...prices)
   return min.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 })
-
 </script>

@@ -1,11 +1,17 @@
 <template>
   <div>
-    <div v-if="isLoading" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <SkeletonEventCard v-for="n in 6" :key="n" />
+    <SkeletonEventCard v-if="isLoading" />
+
+    <div v-else-if="events?.length" class="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <EventCard
+        v-for="(event, index) in events"
+        :key="event.id"
+        :event="event"
+        :featured="index === 0 && events.length > 3"
+        :class="index === 0 && events.length > 3 ? 'sm:col-span-2' : ''"
+      />
     </div>
-    <div v-else-if="events?.length" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <EventCard v-for="event in events" :key="event.id" :event="event" />
-    </div>
+
     <EmptyState
       v-else
       icon="i-lucide-calendar-x"

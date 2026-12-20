@@ -1,115 +1,124 @@
 <template>
-  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <div v-if="isLoading" class="animate-pulse space-y-6">
-      <div class="h-8 w-64 rounded bg-gray-200 dark:bg-gray-800" />
-      <div class="aspect-[21/9] rounded-xl bg-gray-200 dark:bg-gray-800" />
-      <div class="h-4 w-96 rounded bg-gray-200 dark:bg-gray-800" />
-    </div>
+  <div>
+    <AppContainer>
+      <div v-if="isLoading" class="animate-pulse py-10">
+        <div class="h-3 w-32 bg-ink-100" />
+        <div class="mt-6 h-12 w-2/3 bg-ink-100" />
+        <div class="mt-8 aspect-[16/10] bg-ink-100" />
+        <div class="mt-6 h-4 w-1/2 bg-ink-100" />
+      </div>
 
-    <div v-else-if="event">
-      <NuxtLink
-        to="/eventos"
-        class="mb-6 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <UIcon name="i-lucide-arrow-left" class="h-4 w-4" />
-        Voltar para eventos
-      </NuxtLink>
-
-      <div class="grid gap-8 lg:grid-cols-3">
-        <div class="lg:col-span-2 space-y-6">
-          <div class="aspect-[21/9] overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
-            <img
-              v-if="event.imageUrl"
-              :src="event.imageUrl"
-              :alt="event.name"
-              class="h-full w-full object-cover"
-            />
-            <div v-else class="flex h-full items-center justify-center">
-              <UIcon name="i-lucide-image" class="h-16 w-16 text-gray-300 dark:text-gray-600" />
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center gap-2 text-sm text-brand-600 dark:text-brand-400">
-              <UBadge :color="statusColor" variant="soft" size="sm">
-                {{ statusLabel }}
-              </UBadge>
-              <span v-if="event.minimumAge" class="text-gray-500 dark:text-gray-400">
-                {{ event.minimumAge }}+ anos
-              </span>
-            </div>
-            <h1 class="mt-2 text-3xl font-bold text-gray-900 dark:text-white font-[family-name:var(--font-family-display)]">
-              {{ event.name }}
-            </h1>
-            <div v-if="event.artists?.length" class="mt-2 flex flex-wrap gap-2">
-              <UBadge v-for="artist in event.artists" :key="artist" color="neutral" variant="outline" size="sm">
-                {{ artist }}
-              </UBadge>
-            </div>
-          </div>
-
-          <div class="space-y-4 rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-            <div class="flex items-center gap-3">
-              <UIcon name="i-lucide-calendar" class="h-5 w-5 text-gray-400" />
-              <div>
-                <p class="font-medium text-gray-900 dark:text-white">{{ formatDateTime(event.startDate, { month: 'long' }) }}</p>
-                <p v-if="event.endDate" class="text-sm text-gray-500 dark:text-gray-400">
-                  até {{ formatDateTime(event.endDate, { month: 'long' }) }}
-                </p>
-              </div>
-            </div>
-            <div v-if="event.venue" class="flex items-center gap-3">
-              <UIcon name="i-lucide-map-pin" class="h-5 w-5 text-gray-400" />
-              <div>
-                <p class="font-medium text-gray-900 dark:text-white">{{ event.venue.name }}</p>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
-                  {{ [event.venue.street, event.venue.number, event.venue.district, event.venue.city, event.venue.state]
-                    .filter(Boolean)
-                    .join(', ') }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="event.description" class="rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Sobre o evento</h2>
-            <p class="mt-3 whitespace-pre-line text-gray-600 dark:text-gray-400">{{ event.description }}</p>
-          </div>
+      <template v-else-if="event">
+        <div class="py-6">
+          <NuxtLink
+            to="/eventos"
+            class="mono-meta inline-flex items-center gap-2 text-ink-500 transition-colors hover:text-ink"
+          >
+            <UIcon name="i-lucide-arrow-left" class="size-3.5" aria-hidden="true" />
+            Voltar para eventos
+          </NuxtLink>
         </div>
 
-        <div class="lg:col-span-1">
-          <div class="sticky top-24 space-y-4">
-            <div class="rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Ingressos</h2>
-              <div v-if="categories?.data?.length" class="mt-4">
+        <header class="border-t border-ink pb-8 pt-5">
+          <div class="flex flex-wrap items-center gap-3">
+            <StatusBadge :status="event.status" :label="statusLabel" />
+            <span v-if="event.minimumAge" class="mono-meta text-ink-500">
+              {{ event.minimumAge }}+ anos
+            </span>
+          </div>
+          <h1 class="display-l mt-5 max-w-5xl text-ink">{{ event.name }}</h1>
+          <p v-if="event.artists?.length" class="mt-5 font-mono text-xs uppercase tracking-[0.12em] text-ink-500">
+            {{ event.artists.join(' / ') }}
+          </p>
+        </header>
+
+        <div class="grid grid-cols-1 gap-10 pb-16 lg:grid-cols-12 lg:gap-6">
+          <div class="lg:col-span-7">
+            <div class="aspect-[16/10] overflow-hidden bg-ink-100">
+              <img
+                v-if="event.imageUrl"
+                :src="event.imageUrl"
+                :alt="event.name"
+                class="h-full w-full object-cover"
+              />
+              <div v-else class="flex h-full items-center justify-center">
+                <UIcon name="i-lucide-image" class="size-12 text-ink-300" aria-hidden="true" />
+              </div>
+            </div>
+
+            <dl class="mt-8 border-t border-line">
+              <div class="grid grid-cols-[6rem_1fr] gap-4 border-b border-line py-4 sm:grid-cols-[8rem_1fr]">
+                <dt class="mono-meta text-ink-500">Data</dt>
+                <dd class="text-sm text-ink sm:text-base">
+                  {{ formatDateTime(event.startDate, { month: 'long' }) }}
+                  <span v-if="event.endDate" class="block text-ink-500">
+                    até {{ formatDateTime(event.endDate, { month: 'long' }) }}
+                  </span>
+                </dd>
+              </div>
+              <div v-if="event.venue" class="grid grid-cols-[6rem_1fr] gap-4 border-b border-line py-4 sm:grid-cols-[8rem_1fr]">
+                <dt class="mono-meta text-ink-500">Local</dt>
+                <dd class="text-sm text-ink sm:text-base">
+                  {{ event.venue.name }}
+                  <span class="mt-1 block text-ink-500">
+                    {{ [event.venue.street, event.venue.number, event.venue.district, event.venue.city, event.venue.state]
+                      .filter(Boolean)
+                      .join(', ') }}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            <div v-if="event.description" class="mt-10">
+              <h2 class="mono-meta text-ink-500">Sobre o evento</h2>
+              <p class="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-ink-700">
+                {{ event.description }}
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="sticky top-24 border border-line bg-surface p-6">
+              <div class="flex items-baseline justify-between gap-4">
+                <h2 class="text-xl font-bold tracking-[-0.01em] text-ink">Ingressos</h2>
+                <span v-if="categories?.data?.length" class="mono-meta text-ink-500">
+                  {{ categories.data.length }} categorias
+                </span>
+              </div>
+
+              <div v-if="categories?.data?.length" class="mt-5">
                 <TicketSelector v-model="selectedTickets" :categories="categories.data" />
                 <UButton
                   color="primary"
                   size="lg"
                   block
-                  class="mt-4"
+                  class="mt-6"
                   :disabled="!selectedTickets.length"
                   label="Comprar ingressos"
                   @click="goToCheckout"
                 />
+                <p v-if="selectedTickets.length" class="mono-meta mt-3 text-center text-ink-500">
+                  {{ selectedCount }} {{ selectedCount === 1 ? 'ingresso selecionado' : 'ingressos selecionados' }}
+                </p>
               </div>
-              <p v-else class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+              <p v-else class="mt-5 border-t border-line pt-5 text-sm text-ink-500">
                 Nenhum ingresso disponível no momento.
               </p>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </template>
 
-    <EmptyState
-      v-else
-      icon="i-lucide-calendar-x"
-      title="Evento não encontrado"
-      description="Este evento pode ter sido removido ou não existe."
-      action-label="Ver eventos"
-      action-to="/eventos"
-    />
+      <div v-else class="py-8">
+        <EmptyState
+          icon="i-lucide-calendar-x"
+          title="Evento não encontrado"
+          description="Este evento pode ter sido removido ou não existe."
+          action-label="Ver eventos"
+          action-to="/eventos"
+        />
+      </div>
+    </AppContainer>
   </div>
 </template>
 
@@ -131,14 +140,9 @@ const { data: categories } = useEventCategoriesQuery(eventId)
 
 const selectedTickets = ref<TicketSelection[]>([])
 
-const statusColor = computed(() => {
-  switch (event.value?.status) {
-    case 'PUBLISHED': return 'success'
-    case 'FINISHED': return 'neutral'
-    case 'CANCELED': return 'error'
-    default: return 'warning'
-  }
-})
+const selectedCount = computed(() =>
+  selectedTickets.value.reduce((sum, selection) => sum + selection.quantity, 0),
+)
 
 const statusLabel = computed(() => {
   switch (event.value?.status) {
