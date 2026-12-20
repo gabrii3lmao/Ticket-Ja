@@ -1,20 +1,22 @@
 <template>
-  <div class="flex flex-col items-center justify-center py-16 text-center">
-    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-      <UIcon :name="icon" class="h-8 w-8 text-gray-400 dark:text-gray-500" />
+  <div class="border-t border-line py-16">
+    <div class="max-w-xl">
+      <span class="flex size-10 items-center justify-center border border-line text-ink-500">
+        <UIcon :name="icon" class="size-5" />
+      </span>
+      <p class="mono-meta mt-6 text-accent-500">Sem resultados</p>
+      <h3 class="mt-3 text-2xl font-bold tracking-[-0.02em] text-ink">{{ title }}</h3>
+      <p v-if="description" class="mt-3 text-sm leading-relaxed text-ink-500">
+        {{ description }}
+      </p>
+      <UButton
+        v-if="actionLabel"
+        :to="actionTo"
+        color="primary"
+        :label="actionLabel"
+        class="mt-6"
+      />
     </div>
-    <h3 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">{{ title }}</h3>
-    <p v-if="description" class="mt-2 max-w-sm text-sm text-gray-500 dark:text-gray-400">
-      {{ description }}
-    </p>
-    <UButton
-      v-if="actionLabel"
-      :to="actionTo"
-      color="primary"
-      variant="outline"
-      :label="actionLabel"
-      class="mt-6"
-    />
   </div>
 </template>
 

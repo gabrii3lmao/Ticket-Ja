@@ -1,11 +1,13 @@
 <template>
-  <div class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-    <div class="flex items-center justify-center">
-      <canvas ref="canvasRef" />
+  <div class="inline-flex flex-col items-center">
+    <div class="relative border border-ink bg-surface p-3">
+      <span class="absolute left-0 top-0 size-2 border-l-2 border-t-2 border-accent" aria-hidden="true" />
+      <span class="absolute right-0 top-0 size-2 border-r-2 border-t-2 border-accent" aria-hidden="true" />
+      <span class="absolute bottom-0 left-0 size-2 border-b-2 border-l-2 border-accent" aria-hidden="true" />
+      <span class="absolute bottom-0 right-0 size-2 border-b-2 border-r-2 border-accent" aria-hidden="true" />
+      <canvas ref="canvasRef" aria-label="Código QR do ingresso" />
     </div>
-    <p class="mt-4 text-center font-mono text-sm font-medium text-gray-600 dark:text-gray-400">
-      {{ code }}
-    </p>
+    <p class="mono-meta mt-3 text-center text-ink-600">{{ code }}</p>
   </div>
 </template>
 
@@ -22,10 +24,10 @@ const canvasRef = ref<HTMLCanvasElement>()
 onMounted(() => {
   if (canvasRef.value) {
     QRCode.toCanvas(canvasRef.value, props.value || props.code, {
-      width: 200,
-      margin: 2,
+      width: 180,
+      margin: 1,
       color: {
-        dark: '#1f2937',
+        dark: '#171717',
         light: '#ffffff',
       },
     })
