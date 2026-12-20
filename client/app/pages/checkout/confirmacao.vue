@@ -1,50 +1,63 @@
 <template>
-  <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-    <div class="text-center">
-      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-        <UIcon name="i-lucide-check-circle" class="h-8 w-8 text-green-600 dark:text-green-400" />
-      </div>
-      <h1 class="mt-6 text-3xl font-bold text-gray-900 dark:text-white font-[family-name:var(--font-family-display)]">
-        Pedido realizado!
-      </h1>
-      <p class="mt-2 text-gray-500 dark:text-gray-400">
-        Seu pedido foi recebido e está aguardando confirmação de pagamento.
-      </p>
-    </div>
-
-    <div class="mt-10 rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Detalhes do pedido</h2>
-      <div class="mt-4 space-y-3">
-        <div class="flex justify-between text-sm">
-          <span class="text-gray-500">Número do pedido</span>
-          <span class="font-mono font-medium text-gray-900 dark:text-white">{{ orderId }}</span>
+  <div>
+    <AppContainer>
+      <div class="mx-auto max-w-3xl py-14 lg:py-20">
+        <div class="border-t border-ink pt-5">
+          <p class="mono-meta flex items-center gap-2 text-ink-500">
+            <span class="size-2 bg-accent" aria-hidden="true" />
+            Pedido realizado
+          </p>
+          <h1 class="display-l mt-5 text-ink">
+            Pedido<br />
+            confirmado<span class="text-accent">.</span>
+          </h1>
+          <p class="mt-5 max-w-lg text-base leading-relaxed text-ink-500">
+            Seu pedido foi recebido e está aguardando confirmação de pagamento.
+          </p>
         </div>
-        <div v-if="order" class="flex justify-between text-sm">
-          <span class="text-gray-500">Total</span>
-          <span class="font-semibold text-gray-900 dark:text-white">R$ {{ formatPrice(order.total) }}</span>
-        </div>
-        <div class="flex justify-between text-sm">
-          <span class="text-gray-500">Status</span>
-          <UBadge :color="statusColor" variant="soft">{{ statusLabel }}</UBadge>
+
+        <section class="mt-12 border border-line bg-surface p-6 sm:p-8">
+          <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-5">
+            <h2 class="mono-meta text-ink-500">Número do pedido</h2>
+            <span class="mono-meta text-ink-500">PIX</span>
+          </div>
+
+          <p class="mt-5 break-all font-mono text-xl font-medium tracking-tight text-ink sm:text-3xl">
+            {{ orderId }}
+          </p>
+
+          <dl class="mt-8 border-t border-line">
+            <div v-if="order" class="flex items-baseline justify-between gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">Total</dt>
+              <dd class="font-mono text-lg font-medium tabular-nums text-ink">
+                R$ {{ formatPrice(order.total) }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 py-4">
+              <dt class="mono-meta text-ink-500">Status</dt>
+              <dd><StatusBadge :status="payment?.status ?? 'PENDING'" :label="statusLabel" /></dd>
+            </div>
+          </dl>
+
+          <div
+            v-if="remainingLabel"
+            class="mt-4 flex items-start gap-3 border-l-2 border-accent bg-accent-50 px-4 py-3"
+          >
+            <UIcon name="i-lucide-clock" class="mt-0.5 size-4 shrink-0 text-accent-500" aria-hidden="true" />
+            <p class="text-sm leading-relaxed text-accent-700">
+              Reserva expira em
+              <strong class="font-mono font-medium tabular-nums">{{ remainingLabel }}</strong>.
+              Conclua o pagamento antes do prazo.
+            </p>
+          </div>
+        </section>
+
+        <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+          <UButton to="/minha-conta/ingressos" color="primary" size="lg" label="Ver meus ingressos" />
+          <UButton to="/" color="neutral" variant="outline" size="lg" label="Voltar para a home" />
         </div>
       </div>
-
-      <div
-        v-if="remainingLabel"
-        class="mt-4 flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
-      >
-        <UIcon name="i-lucide-clock" class="h-4 w-4 shrink-0" />
-        <span>
-          Reserva expira em <strong class="font-mono">{{ remainingLabel }}</strong>. Conclua o pagamento
-          antes do prazo.
-        </span>
-      </div>
-    </div>
-
-    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-      <UButton to="/minha-conta/ingressos" color="primary" label="Ver meus ingressos" />
-      <UButton to="/" color="neutral" variant="outline" label="Voltar para a home" />
-    </div>
+    </AppContainer>
   </div>
 </template>
 
@@ -62,14 +75,6 @@ const checkoutStore = useCheckoutStore()
 const orderId = computed(() => route.query.orderId as string)
 const order = computed(() => checkoutStore.lastOrder?.order ?? null)
 const payment = computed(() => checkoutStore.lastOrder?.payment ?? null)
-
-const statusColor = computed(() => {
-  switch (payment.value?.status) {
-    case 'APPROVED': return 'success'
-    case 'REJECTED': return 'error'
-    default: return 'warning'
-  }
-})
 
 const statusLabel = computed(() => {
   switch (payment.value?.status) {
