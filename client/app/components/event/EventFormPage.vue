@@ -1,55 +1,72 @@
 <template>
   <div>
-    <div class="flex items-center gap-3 mb-6">
-      <NuxtLink :to="basePath">
-        <UButton color="neutral" variant="ghost" icon="i-lucide-arrow-left" />
-      </NuxtLink>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-        {{ isEdit ? 'Editar Evento' : 'Novo Evento' }}
-      </h1>
+    <PageHeader :title="isEdit ? 'Editar evento' : 'Novo evento'" eyebrow="Eventos">
+      <UButton
+        :to="basePath"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-arrow-left"
+        label="Voltar"
+      />
+    </PageHeader>
+
+    <div v-if="isEdit && loading" class="max-w-3xl animate-pulse space-y-4">
+      <div class="h-10 bg-ink-100" />
+      <div class="h-10 bg-ink-100" />
+      <div class="h-10 bg-ink-100" />
     </div>
 
-    <div v-if="isEdit && loading" class="animate-pulse space-y-4 max-w-2xl">
-      <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-      <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-      <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-    </div>
+    <div v-else-if="!isEdit || event" class="max-w-3xl space-y-12">
+      <section>
+        <h2 class="mono-meta text-ink-500">Informações do evento</h2>
+        <div class="mt-4 border-t border-ink pt-6">
+          <EventForm
+            :initial-data="initialData"
+            :venues="venues"
+            :loading="isPending"
+            :show-status="isEdit"
+            :allowed-statuses="allowedStatuses"
+            @submit="onSubmit"
+            @cancel="navigateTo(basePath)"
+          />
+        </div>
+      </section>
 
-    <div v-else-if="!isEdit || event" class="space-y-6">
-      <div class="max-w-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-        <EventForm
-          :initial-data="initialData"
-          :venues="venues"
-          :loading="isPending"
-          :show-status="isEdit"
-          :allowed-statuses="allowedStatuses"
-          @submit="onSubmit"
-          @cancel="navigateTo(basePath)"
-        />
-      </div>
+      <section v-if="isEdit && manageCategories">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 class="mono-meta text-ink-500">Categorias de ingresso</h2>
+          <NuxtLink :to="`${basePath}/categorias/${eventId}`">
+            <UButton color="primary" variant="outline" size="sm" label="Gerenciar categorias" />
+          </NuxtLink>
+        </div>
 
-      <div
-        v-if="isEdit && manageCategories"
-        class="max-w-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6"
-      >
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Categorias</h2>
-        <div v-if="event?.categories?.length" class="space-y-2 mb-4">
-          <div v-for="cat in event.categories" :key="cat.id" class="flex items-center justify-between p-3 rounded-lg border border-gray-100 dark:border-gray-800">
-            <div>
-              <span class="font-medium text-gray-900 dark:text-white">{{ cat.name }}</span>
-              <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">R$ {{ Number(cat.price).toFixed(2) }} · {{ cat.quantity }} ingressos</span>
-            </div>
+        <div v-if="event?.categories?.length" class="mt-4 border-t border-ink">
+          <div
+            v-for="cat in event.categories"
+            :key="cat.id"
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line py-4"
+          >
+            <span class="font-medium text-ink">{{ cat.name }}</span>
+            <span class="font-mono text-xs text-ink-500">
+              R$ {{ formatPrice(cat.price) }} · {{ cat.quantity }} ingressos
+            </span>
           </div>
         </div>
-        <p v-else class="text-sm text-gray-500 dark:text-gray-400 mb-4">Nenhuma categoria ainda.</p>
-        <NuxtLink :to="`${basePath}/categorias/${eventId}`">
-          <UButton color="primary" variant="outline" size="sm" label="Gerenciar Categorias" />
-        </NuxtLink>
-      </div>
+        <p v-else class="mono-meta mt-4 border-t border-line pt-4 text-ink-500">
+          Nenhuma categoria ainda.
+        </p>
+      </section>
 
-      <div v-if="isEdit" class="max-w-2xl">
-        <UButton color="error" variant="outline" label="Excluir Evento" :loading="isDeleting" @click="onDelete" />
-      </div>
+      <section v-if="isEdit" class="border-t border-line pt-6">
+        <UButton
+          color="error"
+          variant="outline"
+          icon="i-lucide-trash"
+          label="Excluir evento"
+          :loading="isDeleting"
+          @click="onDelete"
+        />
+      </section>
     </div>
   </div>
 </template>

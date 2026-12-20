@@ -1,54 +1,91 @@
 <template>
   <div>
-    <div class="flex items-center gap-3 mb-6">
-      <NuxtLink to="/admin/organizadores">
-        <UButton color="neutral" variant="ghost" icon="i-lucide-arrow-left" />
-      </NuxtLink>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Revisar Candidatura</h1>
+    <PageHeader title="Revisar candidatura" eyebrow="Organizadores">
+      <UButton
+        to="/admin/organizadores"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-arrow-left"
+        label="Voltar"
+      />
+    </PageHeader>
+
+    <div v-if="loading" class="grid max-w-4xl animate-pulse gap-4">
+      <div class="h-32 bg-ink-100" />
+      <div class="h-20 bg-ink-100" />
     </div>
 
-    <div v-if="loading" class="animate-pulse space-y-4 max-w-2xl">
-      <div class="h-20 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
-      <div class="h-20 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
-    </div>
+    <div v-else-if="application" class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-6">
+      <div class="lg:col-span-8">
+        <section>
+          <h2 class="mono-meta text-ink-500">Dados da empresa</h2>
+          <dl class="mt-4 border-t border-ink">
+            <div class="grid grid-cols-[8rem_1fr] gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">Razão social</dt>
+              <dd class="text-sm font-medium text-ink">{{ application.legalName }}</dd>
+            </div>
+            <div class="grid grid-cols-[8rem_1fr] gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">Nome fantasia</dt>
+              <dd class="text-sm text-ink">{{ application.tradeName || '—' }}</dd>
+            </div>
+            <div class="grid grid-cols-[8rem_1fr] gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">Documento</dt>
+              <dd class="font-mono text-sm text-ink">{{ application.document }}</dd>
+            </div>
+            <div class="grid grid-cols-[8rem_1fr] gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">Solicitante</dt>
+              <dd class="text-sm text-ink">{{ application.user.name }}</dd>
+            </div>
+            <div class="grid grid-cols-[8rem_1fr] gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">E-mail</dt>
+              <dd class="break-all text-sm text-ink">{{ application.user.email }}</dd>
+            </div>
+          </dl>
 
-    <div v-else-if="application" class="max-w-2xl space-y-6">
-      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ application.legalName }}</h2>
-          <StatusBadge :status="application.status" />
-        </div>
-
-        <dl class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Nome Fantasia</dt>
-            <dd class="text-gray-900 dark:text-white">{{ application.tradeName || '—' }}</dd>
+          <div
+            v-if="application.rejectedReason"
+            class="mt-6 border-l-2 border-accent bg-accent-50 px-4 py-3"
+          >
+            <p class="text-sm text-accent-700">
+              <strong class="font-medium">Motivo da rejeição:</strong> {{ application.rejectedReason }}
+            </p>
           </div>
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Documento</dt>
-            <dd class="text-gray-900 dark:text-white">{{ application.document }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Solicitante</dt>
-            <dd class="text-gray-900 dark:text-white">{{ application.user.name }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Email</dt>
-            <dd class="text-gray-900 dark:text-white">{{ application.user.email }}</dd>
-          </div>
-        </dl>
-
-        <div v-if="application.rejectedReason" class="mt-4 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-          <p class="text-sm text-red-700 dark:text-red-300"><strong>Motivo da rejeição:</strong> {{ application.rejectedReason }}</p>
-        </div>
+        </section>
       </div>
 
-      <div v-if="application.status === 'PENDING'" class="flex gap-3">
-        <UButton color="success" label="Aprovar" :loading="isApproving" @click="onApprove" />
-        <UButton color="error" variant="outline" label="Rejeitar" :loading="isRejecting" @click="rejectModalOpen = true" />
-      </div>
+      <aside class="lg:col-span-4">
+        <div class="sticky top-24 border border-line bg-surface p-6">
+          <div class="flex items-center justify-between gap-4 border-b border-line pb-4">
+            <p class="mono-meta text-ink-500">Status</p>
+            <StatusBadge :status="application.status" />
+          </div>
 
-      <UModal v-model:open="rejectModalOpen" title="Rejeitar Candidatura">
+          <div v-if="application.status === 'PENDING'" class="mt-6 flex flex-col gap-2">
+            <UButton
+              color="primary"
+              size="lg"
+              block
+              label="Aprovar"
+              :loading="isApproving"
+              @click="onApprove"
+            />
+            <UButton
+              color="error"
+              variant="outline"
+              size="lg"
+              block
+              label="Rejeitar"
+              :loading="isRejecting"
+              @click="rejectModalOpen = true"
+            />
+          </div>
+          <p v-else class="mt-4 text-sm text-ink-500">
+            Esta candidatura já foi analisada.
+          </p>
+        </div>
+      </aside>
+
+      <UModal v-model:open="rejectModalOpen" title="Rejeitar candidatura">
         <template #default>
           <div class="space-y-4 p-4">
             <UFormField label="Motivo da rejeição (opcional)">

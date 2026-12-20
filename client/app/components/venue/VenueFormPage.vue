@@ -1,33 +1,44 @@
 <template>
   <div>
-    <div class="flex items-center gap-3 mb-6">
-      <NuxtLink :to="basePath">
-        <UButton color="neutral" variant="ghost" icon="i-lucide-arrow-left" />
-      </NuxtLink>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-        {{ isEdit ? 'Editar Local' : 'Novo Local' }}
-      </h1>
+    <PageHeader :title="isEdit ? 'Editar local' : 'Novo local'" eyebrow="Locais">
+      <UButton
+        :to="basePath"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-arrow-left"
+        label="Voltar"
+      />
+    </PageHeader>
+
+    <div v-if="isEdit && loading" class="max-w-3xl animate-pulse space-y-4">
+      <div class="h-10 bg-ink-100" />
+      <div class="h-10 bg-ink-100" />
+      <div class="h-10 bg-ink-100" />
     </div>
 
-    <div v-if="isEdit && loading" class="animate-pulse space-y-4 max-w-2xl">
-      <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-      <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-      <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-    </div>
+    <div v-else-if="!isEdit || venue" class="max-w-3xl space-y-12">
+      <section>
+        <h2 class="mono-meta text-ink-500">Informações do local</h2>
+        <div class="mt-4 border-t border-ink pt-6">
+          <VenueForm
+            :initial-data="isEdit ? venue : undefined"
+            :loading="isPending"
+            @submit="onSubmit"
+            @cancel="navigateTo(basePath)"
+          />
+        </div>
+      </section>
 
-    <div v-else-if="!isEdit || venue" class="space-y-6">
-      <div class="max-w-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-        <VenueForm
-          :initial-data="isEdit ? venue : undefined"
-          :loading="isPending"
-          @submit="onSubmit"
-          @cancel="navigateTo(basePath)"
+      <section v-if="isEdit" class="border-t border-line pt-6">
+        <UButton
+          color="error"
+          variant="outline"
+          icon="i-lucide-trash"
+          label="Excluir local"
+          :loading="isDeleting"
+          @click="onDelete"
         />
-      </div>
-
-      <div v-if="isEdit" class="max-w-2xl">
-        <UButton color="error" variant="outline" label="Excluir Local" :loading="isDeleting" @click="onDelete" />
-      </div>
+      </section>
     </div>
   </div>
 </template>

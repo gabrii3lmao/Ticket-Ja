@@ -1,64 +1,95 @@
 <template>
   <div>
-    <div class="flex items-center gap-3 mb-6">
-      <NuxtLink to="/admin/pedidos">
-        <UButton color="neutral" variant="ghost" icon="i-lucide-arrow-left" />
-      </NuxtLink>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Detalhe do Pedido</h1>
+    <PageHeader title="Detalhe do pedido" eyebrow="Pedidos">
+      <UButton
+        to="/admin/pedidos"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-arrow-left"
+        label="Voltar"
+      />
+    </PageHeader>
+
+    <div v-if="loading" class="grid max-w-4xl animate-pulse gap-4">
+      <div class="h-40 bg-ink-100" />
+      <div class="h-28 bg-ink-100" />
     </div>
 
-    <div v-if="loading" class="animate-pulse space-y-4 max-w-2xl">
-      <div class="h-40 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
-      <div class="h-40 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
-    </div>
+    <div v-else-if="order" class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-6">
+      <div class="space-y-10 lg:col-span-8">
+        <section>
+          <h2 class="mono-meta text-ink-500">Valores</h2>
+          <dl class="mt-4 grid grid-cols-2 gap-px border-y border-ink bg-line sm:grid-cols-4">
+            <div class="bg-paper p-4">
+              <dt class="mono-meta text-ink-500">Subtotal</dt>
+              <dd class="mt-2 font-mono text-sm text-ink">R$ {{ Number(order.subtotal).toFixed(2).replace('.', ',') }}</dd>
+            </div>
+            <div class="bg-paper p-4">
+              <dt class="mono-meta text-ink-500">Taxa de serviço</dt>
+              <dd class="mt-2 font-mono text-sm text-ink">R$ {{ Number(order.fee).toFixed(2).replace('.', ',') }}</dd>
+            </div>
+            <div class="bg-paper p-4">
+              <dt class="mono-meta text-ink-500">Desconto</dt>
+              <dd class="mt-2 font-mono text-sm text-ink">R$ {{ Number(order.discount).toFixed(2).replace('.', ',') }}</dd>
+            </div>
+            <div class="bg-paper p-4">
+              <dt class="mono-meta text-ink-500">Total</dt>
+              <dd class="mt-2 font-mono text-base font-medium text-ink">R$ {{ Number(order.total).toFixed(2).replace('.', ',') }}</dd>
+            </div>
+          </dl>
+        </section>
 
-    <div v-else-if="order" class="max-w-2xl space-y-6">
-      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Pedido #{{ order.id.slice(0, 8) }}</h2>
-          <StatusBadge :status="order.status" />
+        <section v-if="order.user">
+          <h2 class="mono-meta text-ink-500">Comprador</h2>
+          <dl class="mt-4 border-t border-line">
+            <div class="grid grid-cols-[7rem_1fr] gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">Nome</dt>
+              <dd class="text-sm text-ink">{{ order.user.name }}</dd>
+            </div>
+            <div class="grid grid-cols-[7rem_1fr] gap-4 border-b border-line py-4">
+              <dt class="mono-meta text-ink-500">E-mail</dt>
+              <dd class="break-all text-sm text-ink">{{ order.user.email }}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-4">
+        <div class="sticky top-24 border border-line bg-surface p-6">
+          <div class="flex items-center justify-between gap-4 border-b border-line pb-4">
+            <p class="mono-meta text-ink-500">Pedido</p>
+            <StatusBadge :status="order.status" />
+          </div>
+          <p class="mt-4 break-all font-mono text-sm font-medium text-ink">
+            #{{ order.id }}
+          </p>
+          <p class="mt-4 font-mono text-3xl font-medium tabular-nums text-ink">
+            R$ {{ Number(order.total).toFixed(2).replace('.', ',') }}
+          </p>
+
+          <div v-if="order.status === 'PENDING'" class="mt-6 flex flex-col gap-2 border-t border-line pt-6">
+            <UButton
+              color="primary"
+              size="lg"
+              block
+              label="Confirmar pagamento"
+              :loading="isConfirming"
+              @click="onConfirm"
+            />
+            <UButton
+              color="error"
+              variant="outline"
+              size="lg"
+              block
+              label="Rejeitar"
+              :loading="isRejecting"
+              @click="rejectModalOpen = true"
+            />
+          </div>
         </div>
+      </aside>
 
-        <dl class="grid grid-cols-2 gap-4 text-sm mb-4">
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Subtotal</dt>
-            <dd class="text-gray-900 dark:text-white">R$ {{ Number(order.subtotal).toFixed(2) }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Taxa de serviço</dt>
-            <dd class="text-gray-900 dark:text-white">R$ {{ Number(order.fee).toFixed(2) }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Desconto</dt>
-            <dd class="text-gray-900 dark:text-white">R$ {{ Number(order.discount).toFixed(2) }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Total</dt>
-            <dd class="text-lg font-bold text-gray-900 dark:text-white">R$ {{ Number(order.total).toFixed(2) }}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div v-if="order.user" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-        <h3 class="text-md font-semibold text-gray-900 dark:text-white mb-3">Comprador</h3>
-        <dl class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Nome</dt>
-            <dd class="text-gray-900 dark:text-white">{{ order.user.name }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500 dark:text-gray-400">Email</dt>
-            <dd class="text-gray-900 dark:text-white">{{ order.user.email }}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div v-if="order.status === 'PENDING'" class="flex gap-3">
-        <UButton color="success" label="Confirmar Pagamento" :loading="isConfirming" @click="onConfirm" />
-        <UButton color="error" variant="outline" label="Rejeitar" :loading="isRejecting" @click="rejectModalOpen = true" />
-      </div>
-
-      <UModal v-model:open="rejectModalOpen" title="Rejeitar Pagamento">
+      <UModal v-model:open="rejectModalOpen" title="Rejeitar pagamento">
         <template #default>
           <div class="space-y-4 p-4">
             <UFormField label="Motivo (opcional)">

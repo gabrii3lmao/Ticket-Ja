@@ -1,55 +1,63 @@
 <template>
   <div>
-    <div class="flex items-center gap-3 mb-6">
-      <NuxtLink :to="basePath">
-        <UButton color="neutral" variant="ghost" icon="i-lucide-arrow-left" />
-      </NuxtLink>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Categorias</h1>
-      <UButton class="ml-auto" color="primary" icon="i-lucide-plus" label="Nova Categoria" @click="openCreate" />
-    </div>
+    <PageHeader title="Categorias" eyebrow="Evento">
+      <UButton
+        :to="basePath"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-arrow-left"
+        label="Voltar"
+      />
+      <UButton color="primary" icon="i-lucide-plus" label="Nova categoria" @click="openCreate" />
+    </PageHeader>
 
-    <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl">
-      <div v-if="loading" class="p-4 space-y-3">
-        <div v-for="i in 3" :key="i" class="h-10 bg-gray-100 dark:bg-gray-800 rounded animate-pulse" />
-      </div>
+    <DataTable
+      :loading="loading"
+      :empty="'Nenhuma categoria cadastrada. Adicione ao menos uma para publicar o evento.'"
+      :columns="5"
+    >
+      <template #head>
+        <th>Nome</th>
+        <th>Preço</th>
+        <th>Quantidade</th>
+        <th>Janela de vendas</th>
+        <th class="text-right">Ações</th>
+      </template>
 
-      <div v-else-if="categories.length === 0" class="p-12 text-center text-gray-500 dark:text-gray-400">
-        Nenhuma categoria cadastrada. Adicione ao menos uma para publicar o evento.
-      </div>
+      <template #body>
+        <tr v-for="cat in categories" :key="cat.id">
+          <td>
+            <span class="font-medium text-ink">{{ cat.name }}</span>
+            <span v-if="cat.description" class="mt-1 block text-xs text-ink-500">{{ cat.description }}</span>
+          </td>
+          <td class="font-mono text-xs text-ink-600">R$ {{ formatPrice(cat.price) }}</td>
+          <td class="font-mono text-xs tabular-nums text-ink-600">{{ cat.quantity.toLocaleString('pt-BR') }}</td>
+          <td class="font-mono text-xs text-ink-600">{{ formatWindow(cat) }}</td>
+          <td>
+            <div class="flex justify-end gap-1">
+              <UButton
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                icon="i-lucide-pencil"
+                aria-label="Editar categoria"
+                @click="openEdit(cat)"
+              />
+              <UButton
+                color="error"
+                variant="ghost"
+                size="xs"
+                icon="i-lucide-trash"
+                aria-label="Excluir categoria"
+                @click="onDelete(cat)"
+              />
+            </div>
+          </td>
+        </tr>
+      </template>
+    </DataTable>
 
-      <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b border-gray-200 dark:border-gray-800">
-              <th class="text-left px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Nome</th>
-              <th class="text-left px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Preço</th>
-              <th class="text-left px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Quantidade</th>
-              <th class="text-left px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Janela de vendas</th>
-              <th class="text-right px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="cat in categories" :key="cat.id" class="border-b border-gray-100 dark:border-gray-800">
-              <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">
-                {{ cat.name }}
-                <span v-if="cat.description" class="block text-xs font-normal text-gray-500 dark:text-gray-400">{{ cat.description }}</span>
-              </td>
-              <td class="px-4 py-3 text-gray-600 dark:text-gray-300">R$ {{ formatPrice(cat.price) }}</td>
-              <td class="px-4 py-3 text-gray-600 dark:text-gray-300">{{ cat.quantity.toLocaleString() }}</td>
-              <td class="px-4 py-3 text-gray-600 dark:text-gray-300">{{ formatWindow(cat) }}</td>
-              <td class="px-4 py-3">
-                <div class="flex justify-end gap-1">
-                  <UButton color="neutral" variant="ghost" size="xs" icon="i-lucide-pencil" @click="openEdit(cat)" />
-                  <UButton color="error" variant="ghost" size="xs" icon="i-lucide-trash" @click="onDelete(cat)" />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <UModal v-model:open="modalOpen" :title="editing ? 'Editar Categoria' : 'Nova Categoria'">
+    <UModal v-model:open="modalOpen" :title="editing ? 'Editar categoria' : 'Nova categoria'">
       <template #default>
         <form class="space-y-4 p-4" @submit.prevent="onSubmit">
           <UFormField label="Nome" name="name" required>

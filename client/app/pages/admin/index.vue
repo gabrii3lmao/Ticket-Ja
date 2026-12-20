@@ -1,63 +1,91 @@
 <template>
   <div>
-    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Dashboard</h1>
+    <PageHeader title="Dashboard" eyebrow="Administração" />
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      <div v-for="card in cards" :key="card.label" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-5">
-        <div class="flex items-center gap-3">
-          <div class="p-2.5 rounded-lg" :class="card.bgClass">
-            <UIcon :name="card.icon" class="w-5 h-5" :class="card.iconClass" />
-          </div>
-          <div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">{{ card.label }}</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ card.value }}</p>
-          </div>
-        </div>
-      </div>
+    <div class="grid grid-cols-2 gap-px border-y border-ink bg-line lg:grid-cols-4">
+      <NuxtLink
+        v-for="card in cards"
+        :key="card.label"
+        :to="card.to"
+        class="group bg-paper p-5 transition-colors hover:bg-surface sm:p-6"
+      >
+        <p class="mono-meta text-ink-500">{{ card.label }}</p>
+        <p class="mt-3 font-mono text-4xl font-medium tabular-nums text-ink sm:text-5xl">
+          {{ card.value }}
+        </p>
+        <p class="mono-meta mt-3 flex items-center gap-2 text-ink-500 transition-colors group-hover:text-ink">
+          <UIcon :name="card.icon" class="size-3.5" aria-hidden="true" />
+          {{ card.hint }}
+        </p>
+      </NuxtLink>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Candidaturas Pendentes</h2>
-        <div v-if="pendingApps.length === 0" class="text-sm text-gray-500 dark:text-gray-400">
-          Nenhuma candidatura pendente.
+    <div class="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-6">
+      <section>
+        <div class="flex items-baseline justify-between gap-4 border-b border-ink pb-3">
+          <h2 class="text-lg font-bold tracking-[-0.01em] text-ink">Candidaturas pendentes</h2>
+          <NuxtLink
+            to="/admin/organizadores"
+            class="mono-meta text-ink-500 transition-colors hover:text-ink"
+          >
+            Ver todas
+          </NuxtLink>
         </div>
-        <div v-else class="space-y-3">
+
+        <p v-if="pendingApps.length === 0" class="mono-meta py-6 text-ink-500">
+          Nenhuma candidatura pendente.
+        </p>
+        <div v-else>
           <NuxtLink
             v-for="app in pendingApps"
             :key="app.id"
             :to="`/admin/organizadores/${app.id}`"
-            class="flex items-center justify-between p-3 rounded-lg border border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+            class="group flex items-center justify-between gap-4 border-b border-line py-4 transition-colors hover:bg-surface"
           >
-            <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">{{ app.legalName }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400">{{ app.user.name }}</p>
+            <div class="min-w-0">
+              <p class="truncate font-medium text-ink transition-colors group-hover:text-accent-500">
+                {{ app.legalName }}
+              </p>
+              <p class="mt-1 text-sm text-ink-500">{{ app.user.name }}</p>
             </div>
             <StatusBadge status="PENDING" />
           </NuxtLink>
         </div>
-      </div>
+      </section>
 
-      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Pedidos Pendentes</h2>
-        <div v-if="pendingPayments.length === 0" class="text-sm text-gray-500 dark:text-gray-400">
-          Nenhum pedido pendente.
+      <section>
+        <div class="flex items-baseline justify-between gap-4 border-b border-ink pb-3">
+          <h2 class="text-lg font-bold tracking-[-0.01em] text-ink">Pedidos pendentes</h2>
+          <NuxtLink
+            to="/admin/pedidos"
+            class="mono-meta text-ink-500 transition-colors hover:text-ink"
+          >
+            Ver todos
+          </NuxtLink>
         </div>
-        <div v-else class="space-y-3">
+
+        <p v-if="pendingPayments.length === 0" class="mono-meta py-6 text-ink-500">
+          Nenhum pedido pendente.
+        </p>
+        <div v-else>
           <NuxtLink
             v-for="order in pendingPayments"
             :key="order.id"
             :to="`/admin/pedidos/${order.id}`"
-            class="flex items-center justify-between p-3 rounded-lg border border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+            class="group flex items-center justify-between gap-4 border-b border-line py-4 transition-colors hover:bg-surface"
           >
-            <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">Pedido #{{ order.id.slice(0, 8) }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400">R$ {{ Number(order.total).toFixed(2) }}</p>
+            <div class="min-w-0">
+              <p class="font-mono text-sm font-medium text-ink transition-colors group-hover:text-accent-500">
+                #{{ order.id.slice(0, 8) }}
+              </p>
+              <p class="mt-1 font-mono text-xs text-ink-500">
+                R$ {{ Number(order.total).toFixed(2).replace('.', ',') }}
+              </p>
             </div>
             <StatusBadge status="PENDING" />
           </NuxtLink>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </template>
@@ -79,10 +107,10 @@ const { data: paymentsData } = useAdminPaymentsQuery(paymentsQuery)
 const { data: venuesData } = useAdminVenuesQuery(venuesQuery)
 
 const cards = computed(() => [
-  { label: 'Eventos', value: eventsData.value?.meta?.total ?? '—', icon: 'i-lucide-calendar', bgClass: 'bg-blue-50 dark:bg-blue-900/30', iconClass: 'text-blue-600 dark:text-blue-400' },
-  { label: 'Candidaturas Pendentes', value: appsData.value?.meta?.total ?? '—', icon: 'i-lucide-users', bgClass: 'bg-amber-50 dark:bg-amber-900/30', iconClass: 'text-amber-600 dark:text-amber-400' },
-  { label: 'Pedidos Pendentes', value: paymentsData.value?.meta?.total ?? '—', icon: 'i-lucide-credit-card', bgClass: 'bg-green-50 dark:bg-green-900/30', iconClass: 'text-green-600 dark:text-green-400' },
-  { label: 'Locais', value: venuesData.value?.meta?.total ?? '—', icon: 'i-lucide-map-pin', bgClass: 'bg-purple-50 dark:bg-purple-900/30', iconClass: 'text-purple-600 dark:text-purple-400' },
+  { label: 'Eventos', value: eventsData.value?.meta?.total ?? '—', icon: 'i-lucide-calendar', hint: 'Gerenciar eventos', to: '/admin/eventos' },
+  { label: 'Candidaturas pendentes', value: appsData.value?.meta?.total ?? '—', icon: 'i-lucide-users', hint: 'Revisar organizadores', to: '/admin/organizadores' },
+  { label: 'Pedidos pendentes', value: paymentsData.value?.meta?.total ?? '—', icon: 'i-lucide-credit-card', hint: 'Confirmar pagamentos', to: '/admin/pedidos' },
+  { label: 'Locais', value: venuesData.value?.meta?.total ?? '—', icon: 'i-lucide-map-pin', hint: 'Gerenciar locais', to: '/admin/locais' },
 ])
 
 const pendingApps = computed(() => appsData.value?.data || [])
