@@ -11,12 +11,6 @@ import {
   Query,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
@@ -30,17 +24,23 @@ import { ActiveUserPipe } from 'src/auth/pipes/active-user.pipe';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'generated/prisma/enums';
 import { CacheInterceptor } from '@nestjs/cache-manager';
+import {
+  ApiCategoryTags,
+  ApiCreateCategory,
+  ApiDeleteCategory,
+  ApiGetCategory,
+  ApiListCategories,
+  ApiUpdateCategory,
+} from './category.swagger';
 
-@ApiTags('category')
+@ApiCategoryTags()
 @Controller('event/:eventId/category')
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
   @Post()
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Create a new category' })
-  @ApiResponse({ status: 201, description: 'Category created successfully' })
+  @ApiCreateCategory()
   create(
     @Param('eventId') eventId: string,
     @Body() createCategoryDto: CreateCategoryDto,
@@ -52,11 +52,7 @@ export class CategoryController {
   @Public()
   @Get()
   @UseInterceptors(CacheInterceptor)
-  @ApiOperation({ summary: 'List all categories' })
-  @ApiResponse({
-    status: 200,
-    description: 'Returns paginated list of categories',
-  })
+  @ApiListCategories()
   findAll(@Param('eventId') eventId: string, @Query() query: QueryCategoryDto) {
     return this.categoryService.findAll(query, eventId);
   }
@@ -64,19 +60,14 @@ export class CategoryController {
   @Public()
   @Get(':id')
   @UseInterceptors(CacheInterceptor)
-  @ApiOperation({ summary: 'Get category by ID' })
-  @ApiResponse({ status: 200, description: 'Returns the category' })
-  @ApiResponse({ status: 404, description: 'Category not found' })
+  @ApiGetCategory()
   findOne(@Param('id') id: string) {
     return this.categoryService.findOne(id);
   }
 
   @Patch(':id')
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Update a category' })
-  @ApiResponse({ status: 200, description: 'Category updated successfully' })
-  @ApiResponse({ status: 404, description: 'Category not found' })
+  @ApiUpdateCategory()
   update(
     @Param('id') id: string,
     @Body() updateCategoryDto: UpdateCategoryDto,
@@ -87,11 +78,8 @@ export class CategoryController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Delete a category' })
-  @ApiResponse({ status: 204, description: 'Category deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Category not found' })
+  @ApiDeleteCategory()
   remove(
     @Param('id') id: string,
     @CurrentUser(ActiveUserPipe) user: UserPayload,

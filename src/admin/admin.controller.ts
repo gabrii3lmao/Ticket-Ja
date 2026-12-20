@@ -8,12 +8,6 @@ import {
   Patch,
   Query,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'generated/prisma/enums';
@@ -31,8 +25,21 @@ import {
 } from 'src/auth/decorators/current-user.decorator';
 import { ActiveUserPipe } from 'src/auth/pipes/active-user.pipe';
 import { SkipThrottle } from '@nestjs/throttler';
+import {
+  ApiAdminTags,
+  ApiApproveOrganizerApplication,
+  ApiConfirmPaymentRequest,
+  ApiGetOrganizerApplication,
+  ApiGetPaymentRequest,
+  ApiListAdminEvents,
+  ApiListAdminVenues,
+  ApiListOrganizerApplications,
+  ApiListPaymentRequests,
+  ApiRejectOrganizerApplication,
+  ApiRejectPaymentRequest,
+} from './admin.swagger';
 
-@ApiTags('admin')
+@ApiAdminTags()
 @Controller('admin')
 export class AdminController {
   constructor(
@@ -43,10 +50,8 @@ export class AdminController {
 
   @Get('events')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'List all events for management' })
-  @ApiResponse({ status: 200, description: 'Returns paginated events' })
+  @ApiListAdminEvents()
   listEvents(
     @Query() query: QueryManagedEventDto,
     @CurrentUser(ActiveUserPipe) user: UserPayload,
@@ -56,10 +61,8 @@ export class AdminController {
 
   @Get('venues')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'List all venues for management' })
-  @ApiResponse({ status: 200, description: 'Returns paginated venues' })
+  @ApiListAdminVenues()
   listVenues(
     @Query() query: QueryVenueDto,
     @CurrentUser(ActiveUserPipe) user: UserPayload,
@@ -69,48 +72,32 @@ export class AdminController {
 
   @Get('organizer-application')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'List organizer applications' })
-  @ApiResponse({
-    status: 200,
-    description: 'Returns paginated organizer applications',
-  })
+  @ApiListOrganizerApplications()
   listOrganizerSummary(@Query() query: QueryOrganizerApplication) {
     return this.adminService.listOrganizerApplications(query);
   }
 
   @Get('organizer-application/:id')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Get an organizer application by ID' })
-  @ApiResponse({ status: 200, description: 'Returns the application' })
-  @ApiResponse({ status: 404, description: 'Application not found' })
+  @ApiGetOrganizerApplication()
   findOrganizerApplication(@Param('id') id: string) {
     return this.adminService.getOrganizerApplicationById(id);
   }
 
   @Patch('organizer-application/:id/approve')
   @HttpCode(HttpStatus.OK)
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Approve an organizer application' })
-  @ApiResponse({ status: 200, description: 'Organizer approved successfully' })
-  @ApiResponse({ status: 400, description: 'Application is not pending' })
-  @ApiResponse({ status: 404, description: 'Application not found' })
+  @ApiApproveOrganizerApplication()
   approveOrganizerApplication(@Param('id') id: string) {
     return this.adminService.approveOrganizerApplication(id);
   }
 
   @Patch('organizer-application/:id/reject')
   @HttpCode(HttpStatus.OK)
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Reject an organizer application' })
-  @ApiResponse({ status: 200, description: 'Organizer rejected successfully' })
-  @ApiResponse({ status: 400, description: 'Application is not pending' })
-  @ApiResponse({ status: 404, description: 'Application not found' })
+  @ApiRejectOrganizerApplication()
   rejectOrganizerApplication(
     @Param('id') id: string,
     @Body() rejectReason: RejectReasonDto,
@@ -120,52 +107,32 @@ export class AdminController {
 
   @Get('payments-requests')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'List orders pending payment confirmation' })
-  @ApiResponse({
-    status: 200,
-    description: 'Returns paginated orders with optional status filter',
-  })
+  @ApiListPaymentRequests()
   listOrders(@Query() query: QueryOrderDto) {
     return this.adminService.listOrders(query);
   }
 
   @Get('payments-requests/:id')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Get order detail with payment info' })
-  @ApiResponse({ status: 200, description: 'Order details returned' })
-  @ApiResponse({ status: 404, description: 'Order not found' })
+  @ApiGetPaymentRequest()
   findOrder(@Param('id') orderId: string) {
     return this.adminService.getOrderDetail(orderId);
   }
 
   @Patch('payments-requests/:id/confirm')
   @HttpCode(HttpStatus.OK)
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Confirm payment for an order' })
-  @ApiResponse({
-    status: 200,
-    description: 'Payment confirmed, order marked as PAID',
-  })
-  @ApiResponse({ status: 404, description: 'Payment not found' })
+  @ApiConfirmPaymentRequest()
   confirmPayment(@Param('id') orderId: string) {
     return this.adminService.confirmPayment(orderId);
   }
 
   @Patch('payments-requests/:id/reject')
   @HttpCode(HttpStatus.OK)
-  @ApiBearerAuth()
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Reject payment for an order' })
-  @ApiResponse({
-    status: 200,
-    description: 'Payment rejected, order canceled, stock released',
-  })
-  @ApiResponse({ status: 404, description: 'Payment not found' })
+  @ApiRejectPaymentRequest()
   rejectPayment(@Param('id') orderId: string, @Body() dto: RejectPaymentDto) {
     return this.adminService.rejectPayment(orderId, dto.reason);
   }

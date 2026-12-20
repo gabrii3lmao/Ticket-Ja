@@ -11,12 +11,6 @@ import {
   Query,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
 import { VenueService } from './venue.service';
 import { CreateVenueDto } from './dto/create-venue.dto';
 import { UpdateVenueDto } from './dto/update-venue.dto';
@@ -31,17 +25,24 @@ import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'generated/prisma/enums';
 import { CacheInterceptor } from '@nestjs/cache-manager';
 import { SkipThrottle } from '@nestjs/throttler';
+import {
+  ApiCreateVenue,
+  ApiDeleteVenue,
+  ApiGetVenue,
+  ApiListManagedVenues,
+  ApiListVenues,
+  ApiUpdateVenue,
+  ApiVenueTags,
+} from './venue.swagger';
 
-@ApiTags('venue')
+@ApiVenueTags()
 @Controller('venue')
 export class VenueController {
   constructor(private readonly venueService: VenueService) {}
 
   @Post()
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Create a new venue' })
-  @ApiResponse({ status: 201, description: 'Venue created successfully' })
+  @ApiCreateVenue()
   create(
     @Body() data: CreateVenueDto,
     @CurrentUser(ActiveUserPipe) user: UserPayload,
@@ -52,20 +53,15 @@ export class VenueController {
   @Public()
   @Get()
   @UseInterceptors(CacheInterceptor)
-  @ApiOperation({ summary: 'List all venues' })
-  @ApiResponse({ status: 200, description: 'Returns paginated list of venues' })
+  @ApiListVenues()
   findAll(@Query() query: QueryVenueDto) {
     return this.venueService.findAll(query);
   }
 
   @Get('mine')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({
-    summary: 'List venues for management (own venues for organizers)',
-  })
-  @ApiResponse({ status: 200, description: 'Returns paginated venues' })
+  @ApiListManagedVenues()
   findManaged(
     @Query() query: QueryVenueDto,
     @CurrentUser(ActiveUserPipe) user: UserPayload,
@@ -76,19 +72,14 @@ export class VenueController {
   @Public()
   @Get(':id')
   @UseInterceptors(CacheInterceptor)
-  @ApiOperation({ summary: 'Get venue by ID' })
-  @ApiResponse({ status: 200, description: 'Returns the venue' })
-  @ApiResponse({ status: 404, description: 'Venue not found' })
+  @ApiGetVenue()
   findOne(@Param('id') id: string) {
     return this.venueService.findOne(id);
   }
 
   @Put(':id')
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Update a venue' })
-  @ApiResponse({ status: 200, description: 'Venue updated successfully' })
-  @ApiResponse({ status: 404, description: 'Venue not found' })
+  @ApiUpdateVenue()
   update(
     @Param('id') id: string,
     @Body() data: UpdateVenueDto,
@@ -99,11 +90,8 @@ export class VenueController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Delete a venue' })
-  @ApiResponse({ status: 204, description: 'Venue deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Venue not found' })
+  @ApiDeleteVenue()
   delete(
     @Param('id') id: string,
     @CurrentUser(ActiveUserPipe) user: UserPayload,

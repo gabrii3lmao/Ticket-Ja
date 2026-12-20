@@ -12,12 +12,6 @@ import {
   Query,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
 import { EventService } from './event.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
@@ -34,18 +28,25 @@ import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'generated/prisma/enums';
 import { CacheInterceptor } from '@nestjs/cache-manager';
 import { SkipThrottle } from '@nestjs/throttler';
+import {
+  ApiCreateEvent,
+  ApiDeleteEvent,
+  ApiEventTags,
+  ApiGetEvent,
+  ApiListEvents,
+  ApiListManagedEvents,
+  ApiUpdateEvent,
+  ApiUpdateEventStatus,
+} from './event.swagger';
 
-@ApiTags('event')
+@ApiEventTags()
 @Controller('event')
 export class EventController {
   constructor(private readonly eventService: EventService) {}
 
   @Post()
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Create a new event' })
-  @ApiResponse({ status: 201, description: 'Event created successfully' })
-  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiCreateEvent()
   create(
     @Body() data: CreateEventDto,
     @CurrentUser(ActiveUserPipe) user: UserPayload,
@@ -56,20 +57,15 @@ export class EventController {
   @Public()
   @Get()
   @UseInterceptors(CacheInterceptor)
-  @ApiOperation({ summary: 'Get all events' })
-  @ApiResponse({ status: 200, description: 'Returns list of events' })
+  @ApiListEvents()
   getAll(@Query() paginationDto: QueryEventDto) {
     return this.eventService.findAll(paginationDto);
   }
 
   @Get('mine')
   @SkipThrottle({ short: true })
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({
-    summary: 'List events for management (own events for organizers)',
-  })
-  @ApiResponse({ status: 200, description: 'Returns paginated events' })
+  @ApiListManagedEvents()
   getManaged(
     @Query() query: QueryManagedEventDto,
     @CurrentUser(ActiveUserPipe) user: UserPayload,
@@ -80,20 +76,15 @@ export class EventController {
   @Public()
   @Get(':id')
   @UseInterceptors(CacheInterceptor)
-  @ApiOperation({ summary: 'Get event by ID' })
-  @ApiResponse({ status: 200, description: 'Returns the event' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiGetEvent()
   getById(@Param('id') id: string) {
     return this.eventService.findOne(id);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Delete an event' })
-  @ApiResponse({ status: 204, description: 'Event deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiDeleteEvent()
   delete(
     @Param('id') id: string,
     @CurrentUser(ActiveUserPipe) user: UserPayload,
@@ -102,11 +93,8 @@ export class EventController {
   }
 
   @Put(':id')
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Update an event' })
-  @ApiResponse({ status: 200, description: 'Event updated successfully' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiUpdateEvent()
   update(
     @Param('id') id: string,
     @Body() data: UpdateEventDto,
@@ -116,9 +104,8 @@ export class EventController {
   }
 
   @Patch(':id/status')
-  @ApiBearerAuth()
   @Roles(Role.ADMIN, Role.ORGANIZER)
-  @ApiOperation({ summary: 'Update event status' })
+  @ApiUpdateEventStatus()
   updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateEventStatusDto,
